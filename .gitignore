@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Local env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local embedded database
+data/pglite/
+*.sqlite
+*.db
+
+# Logs & coverage
+logs/
+*.log
+coverage/
+test-results/
+playwright-report/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Pre-existing duplicate raw download directory (keep data/original)
+twiggy_genie_v1/
