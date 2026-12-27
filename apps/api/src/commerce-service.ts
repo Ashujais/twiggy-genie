@@ -648,12 +648,22 @@ export class CommerceService implements CommerceOperations {
     }
 
     await this.db.transaction(async (tx) => {
+      // Lock the user's cart row to serialize concurrent cart mutations safely
+      await tx.execute(sql`SELECT id FROM carts WHERE id = ${cart.id} FOR UPDATE`);
+
+      const [lockedCart] = await tx
+        .select()
+        .from(carts)
+        .where(eq(carts.id, cart.id))
+        .limit(1);
+      const currentRestId = lockedCart?.restaurantId ?? null;
+
       const existingItems = await tx
         .select()
         .from(cartItems)
         .where(eq(cartItems.cartId, cart.id));
 
-      if (cart.restaurantId && cart.restaurantId !== rest.id && existingItems.length > 0) {
+      if (currentRestId && currentRestId !== rest.id && existingItems.length > 0) {
         if (!params.clear_existing) {
           throw new AppError(
             409,
@@ -669,21 +679,42 @@ export class CommerceService implements CommerceOperations {
         .set({ restaurantId: rest.id, updatedAt: new Date() })
         .where(eq(carts.id, cart.id));
 
-      const existingItem = existingItems.find((i) => i.dishId === dish.id && (!params.clear_existing || cart.restaurantId === rest.id));
+      const existingItem = existingItems.find(
+        (i) => i.dishId === dish.id && (!params.clear_existing || currentRestId === rest.id)
+      );
 
       if (existingItem) {
-        const nextQty = mode === 'set' ? params.quantity : Math.min(50, existingItem.quantity + params.quantity);
+        const nextQty = mode === 'set' ? params.quantity : existingItem.quantity + params.quantity;
+        if (nextQty > 50) {
+          throw new AppError(
+            400,
+            ERROR_CODES.VALIDATION_ERROR,
+            `Maximum quantity per dish is 50 (requested total: ${nextQty}).`
+          );
+        }
         await tx
           .update(cartItems)
           .set({ quantity: nextQty, updatedAt: new Date() })
           .where(eq(cartItems.id, existingItem.id));
       } else {
-        await tx.insert(cartItems).values({
-          id: `ci_${crypto.randomBytes(10).toString('hex')}`,
-          cartId: cart.id,
-          dishId: dish.id,
-          quantity: params.quantity,
-        });
+        await tx
+          .insert(cartItems)
+          .values({
+            id: `ci_${crypto.randomBytes(10).toString('hex')}`,
+            cartId: cart.id,
+            dishId: dish.id,
+            quantity: params.quantity,
+          })
+          .onConflictDoUpdate({
+            target: [cartItems.cartId, cartItems.dishId],
+            set: {
+              quantity:
+                mode === 'set'
+                  ? params.quantity
+                  : sql`LEAST(50, ${cartItems.quantity} + ${params.quantity})`,
+              updatedAt: new Date(),
+            },
+          });
       }
 
       // Every cart mutation immediately invalidates prior confirmation IDs
@@ -1044,6 +1075,13 @@ export class CommerceService implements CommerceOperations {
       if (!cart || !cart.restaurantId) {
         throw new AppError(409, ERROR_CODES.EMPTY_CART, 'Cart is empty or missing.');
       }
+      if (cart.restaurantId !== conf.restaurantId) {
+        throw new AppError(
+          409,
+          ERROR_CODES.CONFIRMATION_CART_CHANGED,
+          'Cart restaurant changed after preview. Please preview again.'
+        );
+      }
 
       const currentCartItems = await tx
         .select()
@@ -1092,6 +1130,13 @@ export class CommerceService implements CommerceOperations {
             `Dish "${d?.name ?? ci.dishId}" is no longer available.`
           );
         }
+        if (d.restaurantId !== rest.id) {
+          throw new AppError(
+            409,
+            ERROR_CODES.MULTI_RESTAURANT_CART,
+            `Cart contains an item from another restaurant.`
+          );
+        }
         const dietCheck = isDishCompatibleWithDiet(
           { vegType: d.vegType as DishVegType, jainFriendly: d.jainFriendly },
           user.profile.diet
@@ -1121,26 +1166,33 @@ export class CommerceService implements CommerceOperations {
       }
 
       // 9. Verify cart & pricing fingerprints match preview EXACTLY
+      // Distinguish pure dish price changes from cart composition changes.
+      const freshPricing = calculateOrderPricing(
+        lineData.map((l) => ({ dishId: l.dishId, unitPrice: l.unitPrice, quantity: l.quantity }))
+      );
       const currentCartFp = computeCartFingerprint(
         rest.id,
         lineData.map((l) => ({ dishId: l.dishId, quantity: l.quantity, unitPrice: l.unitPrice }))
-      );
-      if (currentCartFp !== conf.cartFingerprint) {
-        throw new AppError(
-          409,
-          ERROR_CODES.CONFIRMATION_CART_CHANGED,
-          'Cart contents or item prices changed after preview. Please preview again.'
-        );
-      }
-
-      const freshPricing = calculateOrderPricing(
-        lineData.map((l) => ({ dishId: l.dishId, unitPrice: l.unitPrice, quantity: l.quantity }))
       );
       const currentPriceFp = computePricingFingerprint(
         freshPricing,
         conf.deliveryAddress,
         conf.deliveryCity
       );
+      if (currentCartFp !== conf.cartFingerprint) {
+        if (freshPricing.totalAmount !== conf.totalAmount || freshPricing.subtotal !== conf.subtotal) {
+          throw new AppError(
+            409,
+            ERROR_CODES.CONFIRMATION_PRICE_CHANGED,
+            'Item price changed after preview. Please preview again to review the updated total.'
+          );
+        }
+        throw new AppError(
+          409,
+          ERROR_CODES.CONFIRMATION_CART_CHANGED,
+          'Cart contents changed after preview. Please preview again.'
+        );
+      }
       if (currentPriceFp !== conf.pricingFingerprint || freshPricing.totalAmount !== conf.totalAmount) {
         throw new AppError(
           409,

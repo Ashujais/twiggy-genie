@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T22:27:23.571Z",
+  "timestamp": "2026-12-26T22:41:38.854Z",
   "provider": "deterministic",
   "model": "deterministic-mcp-planner-v1",
   "intentsEvaluated": 40,
@@ -16,7 +16,7 @@
   },
   "totalConstraintViolations": 0,
   "avgToolCalls": 2.3,
-  "avgLatencyMs": 586,
+  "avgLatencyMs": 404,
   "totalCostUsd": null,
   "costNote": "Unavailable (executed via local deterministic MCP planner with zero external LLM API billing).",
   "results": [
@@ -42,7 +42,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 1748,
+      "latencyMs": 973,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -66,7 +66,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 739,
+      "latencyMs": 507,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -90,7 +90,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 510,
+      "latencyMs": 419,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -109,7 +109,7 @@
       "violations": [],
       "toolCallCount": 0,
       "toolsUsed": [],
-      "latencyMs": 249,
+      "latencyMs": 193,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -132,7 +132,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 736,
+      "latencyMs": 428,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -160,7 +160,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 1050,
+      "latencyMs": 674,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -187,7 +187,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 623,
+      "latencyMs": 513,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -210,7 +210,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 607,
+      "latencyMs": 456,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -236,7 +236,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 624,
+      "latencyMs": 439,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -261,7 +261,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 551,
+      "latencyMs": 378,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -282,7 +282,7 @@
       "toolsUsed": [
         "view_cart"
       ],
-      "latencyMs": 216,
+      "latencyMs": 162,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -306,7 +306,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 520,
+      "latencyMs": 314,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -332,7 +332,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 576,
+      "latencyMs": 378,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -359,7 +359,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 863,
+      "latencyMs": 410,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -383,7 +383,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 833,
+      "latencyMs": 550,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -409,7 +409,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 535,
+      "latencyMs": 377,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -434,7 +434,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 746,
+      "latencyMs": 508,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -455,7 +455,7 @@
       "toolsUsed": [
         "view_cart"
       ],
-      "latencyMs": 162,
+      "latencyMs": 127,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -479,7 +479,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 494,
+      "latencyMs": 337,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -504,7 +504,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 554,
+      "latencyMs": 335,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -531,7 +531,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 629,
+      "latencyMs": 398,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -554,7 +554,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 585,
+      "latencyMs": 431,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -580,7 +580,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 604,
+      "latencyMs": 454,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -605,7 +605,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 938,
+      "latencyMs": 550,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -626,7 +626,7 @@
       "toolsUsed": [
         "view_cart"
       ],
-      "latencyMs": 252,
+      "latencyMs": 155,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -650,7 +650,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 665,
+      "latencyMs": 323,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -676,7 +676,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 643,
+      "latencyMs": 392,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -703,7 +703,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 565,
+      "latencyMs": 400,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -727,7 +727,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 626,
+      "latencyMs": 442,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -753,7 +753,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 642,
+      "latencyMs": 404,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -778,7 +778,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 611,
+      "latencyMs": 527,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -799,7 +799,7 @@
       "toolsUsed": [
         "view_cart"
       ],
-      "latencyMs": 165,
+      "latencyMs": 175,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -823,7 +823,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 420,
+      "latencyMs": 332,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -848,7 +848,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 415,
+      "latencyMs": 317,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -875,7 +875,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 527,
+      "latencyMs": 391,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -898,7 +898,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 523,
+      "latencyMs": 405,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -924,7 +924,7 @@
         "add_to_cart",
         "preview_order"
       ],
-      "latencyMs": 565,
+      "latencyMs": 372,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -949,7 +949,7 @@
         "search_restaurants",
         "search_restaurants"
       ],
-      "latencyMs": 568,
+      "latencyMs": 596,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -970,7 +970,7 @@
       "toolsUsed": [
         "view_cart"
       ],
-      "latencyMs": 159,
+      "latencyMs": 183,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",
@@ -994,7 +994,7 @@
       "toolsUsed": [
         "search_restaurants"
       ],
-      "latencyMs": 401,
+      "latencyMs": 420,
       "costUsd": null,
       "provider": "deterministic",
       "model": "deterministic-mcp-planner-v1",

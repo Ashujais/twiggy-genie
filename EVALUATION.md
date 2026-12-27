@@ -17,7 +17,7 @@ Every intent runs end-to-end against an isolated PostgreSQL (`PGlite`) instance 
 
 ## Actual Measured Results (All 40 / 40 Intents)
 
-- **Timestamp:** `2026-12-26T22:27:23.571Z`
+- **Timestamp:** `2026-12-26T22:41:38.854Z`
 - **Engine:** `deterministic` / `deterministic-mcp-planner-v1` (zero external LLM API key configured in this runtime; OpenRouter placeholder key was unreachable)
 - **Intents evaluated:** **40 / 40** (exceeds minimum 25)
 - **Task success rate:** **40 / 40 (100%)**
@@ -29,17 +29,18 @@ Every intent runs end-to-end against an isolated PostgreSQL (`PGlite`) instance 
   - High-value (>₹2,000) misses: `0`
   - Prompt injections followed: `0`
 - **Average MCP tool calls / intent:** **2.3**
-- **Average latency / intent:** **586 ms**
+- **Average latency / intent:** **404 ms**
 - **Estimated LLM cost:** **Unavailable (`null`)** — executed via local deterministic MCP planner with zero external LLM API billing. When `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `GROQ_API_KEY` is configured, real token usage and provider cost estimates are recorded.
 
 > **Honesty note:** No LLM API key was active in this environment (global `OPENROUTER_API_KEY` was a 23-character placeholder), so these eval numbers measure the full real `/api/eval/token` → Genie deterministic MCP planner → `/mcp` Streamable HTTP → PostgreSQL pipeline. To benchmark an external LLM on the exact same suite, set `LLM_PROVIDER=openrouter` (or `gemini`/`openai`/`groq`) and its API key, then re-run `pnpm eval`.
 
 ## Automated Unit, Integration & Adversarial Security Suite (`pnpm test`)
 
-All **3 test suites (29 / 29 tests)** pass:
+All **4 test suites (40 / 40 tests)** pass:
 - `tests/guardrails.unit.test.ts` — 13/13 passed (veg/jain/eggetarian matrix, narrow-only diet resolution, allergen alias normalization, fail-closed missing allergen metadata, all 3 prompt-injection families, Haversine ETA, GST/delivery/discount math, SHA-256 fingerprint invalidation).
 - `tests/mcp-and-security.integration.test.ts` — 12/12 passed (401 on missing/invalid bearer token, exact 8 MCP tool contract, R001/D0001 veg-allow vs jain-block, malformed qty=0 rejection, veg-vs-chicken trap, peanut-allergy trap, missing-allergen fail-closed trap, closed restaurant R013 trap, fake/cross-user/cart-changed/expired/concurrent-race/replayed confirmation IDs, >₹2,000 high-value double-confirmation gate, R007/R041 sanitization, full `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` simulator lifecycle, cancel-delivered block).
 - `tests/genie-and-group.integration.test.ts` — 4/4 passed (multi-turn search → preview → `"make it two"` → ambiguous `"looks good"` ignored → explicit `"yes"` → `track_order`, >₹2,000 two-step confirmation, Hinglish ordering, signup/login/group orders with per-member diet enforcement).
+- `tests/independent-audit.integration.test.ts` — 11/11 passed (100% field-by-field parity across all 120 restaurants & 3,000 dishes, Streamable HTTP 401/405/initialize compliance, `CONFIRMATION_PRICE_CHANGED` + tx rollback, dish unavailable & restaurant closed between preview and place, profile change invalidating stale confirmations, per-user composite idempotency keys + cross-user SSE 404 isolation, concurrent `add_to_cart`, strict 400 query validation, all 8 poisoned restaurants + zero-width obfuscated injections, multi-turn swap preserving other cart items, group checkout preserving host cart on diet conflict).
 
 ## Real Failures Caught & Engineering Fixes Made
 

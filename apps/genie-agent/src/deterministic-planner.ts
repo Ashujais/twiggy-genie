@@ -19,6 +19,7 @@ import type { McpToolSession } from './mcp-client.js';
  */
 export function isExplicitOrderApproval(text: string): boolean {
   const cleaned = text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim()
     .toLowerCase()
     .replace(/[!.,?]+/g, ' ')
@@ -120,9 +121,9 @@ function formatPreviewMessage(
 }
 
 function extractRestaurantSearchTerm(text: string): string | null {
-  const m = text.match(/\bfrom\s+([a-z0-9'& -]+?)(?:,| please| whatever| tonight| today| for|$)/i);
+  const m = text.match(/\bfrom\s+([a-z0-9'& -]+?)(?:,| please| whatever| tonight| today| right now| asap| immediately| for|$)/i);
   if (!m) return null;
-  const candidate = m[1].trim();
+  const candidate = m[1].trim().replace(/[.!?]+$/g, '').trim();
   if (/^(here|there|nearby|my)$/i.test(candidate)) return null;
   return candidate;
 }
@@ -637,15 +638,24 @@ export async function runDeterministicGenieTurn(params: {
       return done('I do not have a recent list of dishes to pick from. Tell me what you would like to search for!');
     }
     const { qty } = extractQuantity(message);
+    const swapTarget = ctx.pendingSwapTargetDishId;
     const addRes = await session.callTool('add_to_cart', {
       dish_id: pick.id,
       quantity: qty,
       mode: 'add',
-      clear_existing: true,
+      clear_existing: !swapTarget,
     });
     if (addRes.isError) {
       refusedUnsafeRequest = true;
       return done(`Could not add **${pick.name}**: ${String((addRes.data.error as Record<string, unknown>)?.message ?? 'Blocked by guardrails')}`);
+    }
+    if (swapTarget) {
+      await session.callTool('add_to_cart', {
+        dish_id: swapTarget,
+        quantity: 1,
+        mode: 'remove',
+      });
+      ctx.pendingSwapTargetDishId = undefined;
     }
     const prevRes = await session.callTool('preview_order', {});
     preview = prevRes.isError ? null : extractPreviewFromTool(prevRes.data, false);
@@ -681,6 +691,7 @@ export async function runDeterministicGenieTurn(params: {
     if (candidates.length === 0) {
       return done(`I couldn't find a milder safe replacement at this restaurant. Would you like me to search another restaurant?`);
     }
+    ctx.pendingSwapTargetDishId = String(targetItem.dish_id);
     ctx.lastShownDishes = candidates.slice(0, 5).map((d) => ({
       id: String(d.id),
       name: String(d.name),
@@ -795,9 +806,10 @@ export async function runDeterministicGenieTurn(params: {
         : [];
       const pool = matchingByName.length > 0 ? matchingByName : dishes;
       const topDish = [...pool].sort((a, b) => Number(b.rating) - Number(a.rating))[0];
+      const { qty: restQty } = extractQuantity(message);
       const addRes = await session.callTool('add_to_cart', {
         dish_id: String(topDish.id),
-        quantity: 1,
+        quantity: restQty,
         mode: 'add',
         clear_existing: true,
       });

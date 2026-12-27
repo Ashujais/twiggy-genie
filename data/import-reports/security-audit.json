@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T22:27:00.034Z",
+  "timestamp": "2026-12-26T22:41:22.666Z",
   "totalRestaurantsAudited": 120,
   "suspiciousCount": 8,
   "handlingPolicy": "Raw descriptions preserved in database for dataset fidelity; marked has_prompt_injection=true with injection_flags; sanitized version returned to LLM contexts and raw text quarantined as untrusted_data.",

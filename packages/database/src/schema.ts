@@ -211,7 +211,7 @@ export const orders = pgTable(
   },
   (table) => [
     uniqueIndex('orders_confirmation_unique_idx').on(table.confirmationId),
-    uniqueIndex('orders_idempotency_unique_idx').on(table.idempotencyKey),
+    uniqueIndex('orders_user_idempotency_unique_idx').on(table.userId, table.idempotencyKey),
     index('orders_user_created_idx').on(table.userId, table.createdAt),
     index('orders_status_idx').on(table.status),
   ]

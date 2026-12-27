@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { and, desc, eq } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   addGroupOrderItemSchema,
   AppError,
@@ -286,25 +287,53 @@ export function createTwiggyApp(options: CreateAppOptions): CreatedTwiggyApp {
   );
 
   // ── Restaurants & Dishes ────────────────────────────────────────────
+  const restaurantQuerySchema = z.object({
+    q: z.string().max(120).optional(),
+    query: z.string().max(120).optional(),
+    city: z.string().max(64).optional(),
+    cuisine: z.string().max(64).optional(),
+    diet: z.enum(['veg', 'jain', 'eggetarian', 'nonveg']).optional(),
+    maxPrice: z.coerce.number().finite().positive().max(100000).optional(),
+    maxTotal: z.coerce.number().finite().positive().max(100000).optional(),
+    minRating: z.coerce.number().finite().min(0).max(5).optional(),
+    maxEta: z.coerce.number().int().positive().max(180).optional(),
+    minSpice: z.coerce.number().int().min(0).max(5).optional(),
+    maxSpice: z.coerce.number().int().min(0).max(5).optional(),
+    onlyOpen: z.enum(['true', 'false']).optional(),
+    includeDishes: z.enum(['true', 'false']).optional(),
+    limit: z.coerce.number().int().min(1).max(30).optional(),
+  });
+
+  const dishQuerySchema = z.object({
+    city: z.string().max(64).optional(),
+    q: z.string().max(120).optional(),
+    vegType: z.enum(['veg', 'egg', 'nonveg']).optional(),
+    jainOnly: z.enum(['true', 'false']).optional(),
+    maxPrice: z.coerce.number().finite().positive().max(100000).optional(),
+    minSpice: z.coerce.number().int().min(0).max(5).optional(),
+    maxSpice: z.coerce.number().int().min(0).max(5).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+  });
+
   app.get(
     '/api/restaurants',
     requireAuth,
     asyncHandler(async (req, res) => {
-      const q = req.query;
+      const q = restaurantQuerySchema.parse(req.query);
       const result = await commerce.searchRestaurants(req.authUser!, {
-        query: typeof q.q === 'string' ? q.q : typeof q.query === 'string' ? q.query : undefined,
-        city: typeof q.city === 'string' ? q.city : undefined,
-        cuisine: typeof q.cuisine === 'string' ? q.cuisine : undefined,
-        diet: typeof q.diet === 'string' ? (q.diet as UserDiet) : undefined,
-        max_price: q.maxPrice ? Number(q.maxPrice) : undefined,
-        max_total: q.maxTotal ? Number(q.maxTotal) : undefined,
-        min_rating: q.minRating ? Number(q.minRating) : undefined,
-        max_eta_minutes: q.maxEta ? Number(q.maxEta) : undefined,
-        min_spice_level: q.minSpice ? Number(q.minSpice) : undefined,
-        max_spice_level: q.maxSpice ? Number(q.maxSpice) : undefined,
+        query: q.q ?? q.query,
+        city: q.city,
+        cuisine: q.cuisine,
+        diet: q.diet as UserDiet | undefined,
+        max_price: q.maxPrice,
+        max_total: q.maxTotal,
+        min_rating: q.minRating,
+        max_eta_minutes: q.maxEta,
+        min_spice_level: q.minSpice,
+        max_spice_level: q.maxSpice,
         only_open: q.onlyOpen === 'false' ? false : true,
         include_dishes: q.includeDishes === 'false' ? false : true,
-        limit: q.limit ? Number(q.limit) : 20,
+        limit: q.limit ?? 20,
       });
       res.json({ ok: true, ...result });
     })
@@ -340,16 +369,16 @@ export function createTwiggyApp(options: CreateAppOptions): CreatedTwiggyApp {
     '/api/dishes',
     requireAuth,
     asyncHandler(async (req, res) => {
-      const q = req.query;
+      const q = dishQuerySchema.parse(req.query);
       const result = await commerce.listDishes(req.authUser!, {
-        city: typeof q.city === 'string' ? q.city : undefined,
-        query: typeof q.q === 'string' ? q.q : undefined,
-        vegType: typeof q.vegType === 'string' ? q.vegType : undefined,
+        city: q.city,
+        query: q.q,
+        vegType: q.vegType,
         jainOnly: q.jainOnly === 'true',
-        maxPrice: q.maxPrice ? Number(q.maxPrice) : undefined,
-        minSpice: q.minSpice ? Number(q.minSpice) : undefined,
-        maxSpice: q.maxSpice ? Number(q.maxSpice) : undefined,
-        limit: q.limit ? Number(q.limit) : 40,
+        maxPrice: q.maxPrice,
+        minSpice: q.minSpice,
+        maxSpice: q.maxSpice,
+        limit: q.limit ?? 40,
       });
       res.json({ ok: true, ...result });
     })

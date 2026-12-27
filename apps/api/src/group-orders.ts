@@ -289,6 +289,33 @@ export class GroupOrderService {
       throw new AppError(400, ERROR_CODES.EMPTY_CART, 'Group order has no items yet.');
     }
 
+    // Validate ALL group items against the host's diet, allergen profile, dish availability,
+    // and open-restaurant status BEFORE clearing/modifying the host's personal cart!
+    for (const item of items) {
+      const [d] = await this.db.select().from(dishes).where(eq(dishes.id, item.dishId)).limit(1);
+      if (!d || !d.isAvailable) {
+        throw new AppError(409, ERROR_CODES.DISH_UNAVAILABLE, `A dish in this group order is no longer available.`);
+      }
+      const [r] = await this.db.select().from(restaurants).where(eq(restaurants.id, d.restaurantId)).limit(1);
+      if (!r || !r.isOpen) {
+        throw new AppError(409, ERROR_CODES.RESTAURANT_CLOSED, `Restaurant "${r?.name ?? d.restaurantId}" is currently closed.`);
+      }
+      const dietCheck = isDishCompatibleWithDiet(
+        { vegType: d.vegType as DishVegType, jainFriendly: d.jainFriendly },
+        host.profile.diet
+      );
+      if (!dietCheck.ok) {
+        throw new AppError(422, ERROR_CODES.DIET_VIOLATION, `Cannot load "${d.name}": ${dietCheck.reason}`);
+      }
+      const allergenCheck = isDishSafeForAllergens(
+        { allergens: d.allergens, allergensKnown: d.allergensKnown, name: d.name },
+        host.profile.allergens
+      );
+      if (!allergenCheck.ok) {
+        throw new AppError(422, allergenCheck.code ?? ERROR_CODES.ALLERGEN_VIOLATION, `Cannot load "${d.name}": ${allergenCheck.reason}`);
+      }
+    }
+
     await this.commerce.clearCart(host);
     for (const item of items) {
       await this.commerce.addToCart(host, {

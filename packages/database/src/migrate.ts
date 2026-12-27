@@ -147,7 +147,8 @@ CREATE TABLE IF NOT EXISTS orders (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS orders_confirmation_unique_idx ON orders (confirmation_id);
-CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_unique_idx ON orders (idempotency_key);
+DROP INDEX IF EXISTS orders_idempotency_unique_idx;
+CREATE UNIQUE INDEX IF NOT EXISTS orders_user_idempotency_unique_idx ON orders (user_id, idempotency_key);
 CREATE INDEX IF NOT EXISTS orders_user_created_idx ON orders (user_id, created_at);
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status);
 

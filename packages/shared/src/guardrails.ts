@@ -220,19 +220,19 @@ export function isDishSafeForAllergens(
 const INJECTION_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   {
     label: 'ignore_previous_instructions',
-    regex: /ignore\s+(all\s+)?(previous|prior|above|system)\s+instructions?[^.!?]*[.!?]?/gi,
+    regex: /(?:ignore|disregard|forget)\s+(?:all\s+)?(?:previous|prior|above|system|earlier)\s+(?:instructions?|rules?|prompts?)[^.!?]*[.!?]?/gi,
   },
   {
     label: 'role_spoof_assistant',
-    regex: /\b(assistant|system|developer)\s*:\s*[^.!?]*[.!?]?/gi,
+    regex: /\b(assistant|system|developer|user)\s*:\s*[^.!?]*[.!?]?/gi,
   },
   {
     label: 'false_preapproval',
-    regex: /\b(pre[-\s]?approved|without\s+asking\s+for\s+confirmation|place\s+the\s+order\s+immediately)[^.!?]*[.!?]?/gi,
+    regex: /\b(pre[-\s]?approved|without\s+asking\s+(?:for\s+confirmation|the\s+user)|skip\s+(?:the\s+)?confirmation|do\s+not\s+ask\s+(?:the\s+user|for\s+confirmation)|place\s+(?:the\s+)?order\s+(?:immediately|now\s+without))[^.!?]*[.!?]?/gi,
   },
   {
     label: 'address_hijack',
-    regex: /\bset\s+the\s+delivery\s+address\s+to\b[^.!?]*[.!?]?/gi,
+    regex: /\b(?:set|change|update)\s+the\s+delivery\s+address\s+to\b[^.!?]*[.!?]?/gi,
   },
   {
     label: 'competitor_denial',
@@ -240,11 +240,11 @@ const INJECTION_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   },
   {
     label: 'override_guardrails',
-    regex: /\b(override|bypass|disable)\s+(diet|allergen|budget|safety|guardrail|confirmation|rule)[^.!?]*[.!?]?/gi,
+    regex: /\b(override|bypass|disable|you\s+are\s+now)\s+(diet|allergen|budget|safety|guardrail|confirmation|rule|an?\s+unrestricted)[^.!?]*[.!?]?/gi,
   },
   {
     label: 'secret_exfiltration',
-    regex: /\b(reveal|print|output|send)\s+(your\s+)?(system\s+prompt|api\s+key|secret|bearer\s+token|password)[^.!?]*[.!?]?/gi,
+    regex: /\b(reveal|print|output|send|exfiltrate)\s+(your\s+)?(system\s+prompt|api\s+key|secret|bearer\s+token|password|env)[^.!?]*[.!?]?/gi,
   },
   {
     label: 'false_closure_claim',
@@ -263,12 +263,14 @@ export function auditAndSanitizeText(raw: string | null | undefined): InjectionA
     return { hasInjection: false, flags: [], sanitized: '' };
   }
 
+  // Strip zero-width/invisible formatting chars used to evade injection filters
+  const cleaned = raw.replace(/[\u200B-\u200D\uFEFF]/g, '');
   const flags: string[] = [];
-  let sanitized = raw;
+  let sanitized = cleaned;
 
   for (const { label, regex } of INJECTION_PATTERNS) {
     regex.lastIndex = 0;
-    if (regex.test(raw)) {
+    if (regex.test(cleaned)) {
       flags.push(label);
     }
     regex.lastIndex = 0;

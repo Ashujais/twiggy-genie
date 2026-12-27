@@ -67,7 +67,14 @@ export async function apiFetch<T = Record<string, unknown>>(
             ...(headers ?? {}),
           },
         });
-        if (retry.ok) return (await retry.json()) as T;
+        const retryData = (await retry.json().catch(() => ({}))) as Record<string, unknown>;
+        if (retry.ok) return retryData as T;
+        const retryErr = (retryData.error ?? {}) as { code?: string; message?: string };
+        throw new ApiError(
+          retry.status,
+          retryErr.code ?? 'HTTP_ERROR',
+          retryErr.message ?? `Request failed (${retry.status})`
+        );
       }
     }
   }

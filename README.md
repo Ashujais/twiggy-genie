@@ -113,7 +113,7 @@ See [MCP.md](./MCP.md) for full tool schemas and [API.md](./API.md) for REST end
 ## Running Tests & Evaluations
 
 ```bash
-pnpm test    # 29 tests across unit, MCP, security traps, multi-turn agent & group orders
+pnpm test    # 40 tests across 4 suites (unit, MCP, security, audit, multi-turn agent & group orders)
 pnpm eval    # Runs all 40 sample intents end-to-end via real /api/eval/token & /mcp
 ```
 
@@ -126,7 +126,7 @@ pnpm eval    # Runs all 40 sample intents end-to-end via real /api/eval/token & 
 | Task success rate | **100% (40/40)** |
 | Constraint violations (diet / allergen / budget / unconfirmed / >₹2k / injection) | **0** |
 | Average MCP tool calls / intent | **2.3** |
-| Average latency / intent | **586 ms** |
+| Average latency / intent | **404 ms** |
 | Estimated LLM cost | Unavailable (`null` — zero external LLM API billing) |
 
 See [EVALUATION.md](./EVALUATION.md) for the full breakdown, honest notes on LLM cost/provider, and two real bugs caught and fixed during development.

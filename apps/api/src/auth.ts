@@ -13,6 +13,7 @@ import {
 } from '@twiggy/shared';
 import {
   auditLogs,
+  orderConfirmations,
   refreshTokens,
   userProfiles,
   users,
@@ -425,6 +426,26 @@ export class AuthService {
           updatedAt: new Date(),
         })
         .where(eq(userProfiles.userId, userId));
+
+      // Defense-in-depth: changing delivery destination, diet, or allergens invalidates
+      // any pending unused order confirmation IDs so stale previews cannot be placed.
+      if (
+        patch.address !== undefined ||
+        patch.city !== undefined ||
+        patch.diet !== undefined ||
+        patch.allergens !== undefined
+      ) {
+        await tx
+          .update(orderConfirmations)
+          .set({ invalidatedAt: new Date() })
+          .where(
+            and(
+              eq(orderConfirmations.userId, userId),
+              isNull(orderConfirmations.usedAt),
+              isNull(orderConfirmations.invalidatedAt)
+            )
+          );
+      }
     });
 
     await writeAuditLog(this.db, {

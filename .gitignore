@@ -33,4 +33,4 @@ Thumbs.db
 .idea/
 
 # Pre-existing duplicate raw download directory (keep data/original)
-twiggy_genie_v1/
+/twiggy_genie_v1/
